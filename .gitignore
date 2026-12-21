@@ -1,9 +1,29 @@
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Virtual environments
 .venv/
+.venv312/
+venv/
+env/
+
+# Python
 __pycache__/
 *.py[cod]
-.DS_Store
+
+# Django
 *.sqlite3
 staticfiles/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Git starter bundle
+starter.bundle

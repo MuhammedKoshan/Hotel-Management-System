@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<small>STAFF PORTAL</small><h1>Sign in</h1>
+{% if form.errors %}<p role="alert">Sign-in failed. Check your details and try again.</p>{% endif %}
+<form method="post">{% csrf_token %}
+<label for="id_username">Username</label>{{ form.username }}
+<label for="id_password">Password</label>{{ form.password }}
+<button>Sign in</button></form>
+{% endblock %}

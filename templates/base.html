@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title|default:"Staff sign-in" }} | Hotel Management System</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f6;color:#163248;font:16px/1.5 system-ui}
+header{background:#162e42;color:white;padding:18px 6%;font-weight:600}
+main{margin:9vh auto;width:min(92%,460px);background:white;padding:36px;border-radius:15px;box-shadow:0 12px 40px #19324812}
+h1{margin:6px 0 20px;line-height:1.2}small{color:#006b68;letter-spacing:2px;font-weight:700}
+input,button{width:100%;font:inherit;padding:11px;border:1px solid #9bacbb;border-radius:7px;margin:5px 0 18px}
+button{cursor:pointer;background:#006b68;color:white;border:none;font-weight:600}li{padding:10px 0;border-bottom:1px solid #dde6ea}ul{list-style:none;padding:0}
+[role=alert]{color:#942f22}
+</style></head><body><header>HMS &nbsp; / &nbsp; Hotel Management System</header>
+<main>{% block content %}{% endblock %}</main></body></html>

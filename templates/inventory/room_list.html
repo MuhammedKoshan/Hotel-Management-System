@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  main {width:min(94%,1050px);margin:5vh auto;padding:clamp(16px,4vw,36px)}
+  .top,.actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .top {justify-content:space-between;margin:8px 0 24px}
+  .top h1 {margin:0}
+  main a {color:#006b68;font-weight:600;text-underline-offset:4px}
+  .add,.edit,.delete,.status {display:inline-block;padding:7px 12px;border-radius:7px;text-decoration:none;font-weight:600}
+  .add {background:#006b68;color:white;padding:11px 17px}
+  .edit {background:#e5eef8;color:#174a7e}
+  .delete,.error {background:#fce8e6;color:#942f22}
+  .scroll {overflow-x:auto;margin-bottom:24px}
+  table {width:100%;border-collapse:collapse;white-space:nowrap}
+  th,td {padding:14px 12px;text-align:left;border-bottom:1px solid #dde6ea}
+  thead {background:#eef4f6}
+  tbody tr:hover {background:#f7fafb}
+  .status {font-size:14px;border-radius:20px}
+  .Available,.success {background:#ddf6ed;color:#125841}
+  .Occupied {background:#e7ecfa;color:#27497e}
+  .Cleaning {background:#fff1ce;color:#754b07}
+  .notice {padding:12px;border-radius:8px}
+  .empty {padding:36px;text-align:center;color:#536b7a}
+</style>
+<small>INVENTORY MANAGEMENT</small>
+<div class="top">
+  <h1>Rooms</h1>
+  <div class="actions">
+    <a href="{% url 'inventory:room_type_list' %}">Room Types</a>
+    <a class="add" href="{% url 'inventory:room_create' %}">+ Add Room</a>
+  </div>
+</div>
+{% for message in messages %}
+  <p role="status" class="notice {{ message.tags }}">{{ message }}</p>
+{% endfor %}
+<div class="scroll">
+  <table aria-label="Hotel rooms">
+    <thead><tr>
+      <th>Room</th><th>Type</th><th>Capacity</th><th>Price per Night</th><th>Status</th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+      {% for room in rooms %}
+      <tr>
+        <th scope="row">{{ room.room_number }}</th>
+        <td>{{ room.room_type.name }}</td>
+        <td>{{ room.room_type.capacity }}</td>
+        <td>{{ room.room_type.price_per_night|floatformat:2 }}</td>
+        <td><span class="status {{ room.status }}">{{ room.get_status_display }}</span></td>
+        <td>
+          <a class="edit" href="{% url 'inventory:room_update' room.pk %}" aria-label="Edit room {{ room.room_number }}">Edit</a>
+          <a class="delete" href="{% url 'inventory:room_delete' room.pk %}" aria-label="Delete room {{ room.room_number }}">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty">No rooms yet. Select Add Room to get started.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<a href="{% url 'home' %}">← Back to Dashboard</a>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  main button {background:#b42318}
+  main a {color:#006b68;font-weight:600}
+  .summary {background:#eef4f6;padding:16px;border-radius:8px}
+</style>
+<small>INVENTORY MANAGEMENT</small>
+<h1>Delete room {{ room.room_number }}?</h1>
+<p class="summary">{{ room.room_type.name }} · {{ room.get_status_display }}</p>
+<p>This permanently removes the room from inventory. Its room type will remain available.</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Confirm Delete</button>
+  <a href="{% url 'inventory:room_list' %}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  main {width:min(92%,560px);margin:5vh auto}
+  main a {color:#006b68;font-weight:600}
+  label {font-weight:600}
+  select {display:block;background:white;color:inherit;width:100%;font:inherit;padding:11px;border:1px solid #9bacbb;border-radius:7px;margin:5px 0 18px}
+  .errorlist {color:#942f22;margin:0 0 16px}
+  .errorlist li {padding:0;border:none}
+</style>
+<small>INVENTORY MANAGEMENT</small>
+<h1>{{ title }}</h1>
+{% if has_types %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      {{ field.label_tag }}
+      {{ field }}
+      {{ field.errors }}
+    {% endfor %}
+    <button type="submit">{% if form.instance.pk %}Save Changes{% else %}Add Room{% endif %}</button>
+  </form>
+{% else %}
+  <p>Create a room type first to set the capacity and nightly price.</p>
+  <p><a href="{% url 'inventory:room_type_create' %}">+ Add Room Type</a></p>
+{% endif %}
+<a href="{% url 'inventory:room_list' %}">Cancel</a>
+{% endblock %}

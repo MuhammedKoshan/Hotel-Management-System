@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    main {
+        width: min(92%, 600px);
+        margin: 5vh auto;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #9bacbb;
+        border-radius: 7px;
+        font-size: 16px;
+        margin-bottom: 5px;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #006b68;
+        box-shadow: 0 0 0 3px #006b6820;
+    }
+
+    .error-message {
+        color: #b42318;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .btn-save {
+        flex: 1;
+        background: #006b68;
+        color: white;
+        border: none;
+        padding: 13px;
+        border-radius: 7px;
+        font-weight: 600;
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .btn-save:hover {
+        background: #005552;
+    }
+
+    .btn-cancel {
+        flex: 1;
+        background: #eef4f6;
+        color: #163248;
+        text-align: center;
+        text-decoration: none;
+        padding: 13px;
+        border-radius: 7px;
+        font-weight: 600;
+    }
+
+    .btn-cancel:hover {
+        background: #dde6ea;
+    }
+</style>
+
+<small>INVENTORY MANAGEMENT</small>
+
+<h1>{{ title }}</h1>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {% for error in form.non_field_errors %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+    {% endfor %}
+
+    <div class="form-group">
+
+        <label for="{{ form.name.id_for_label }}">
+            Room Type Name
+        </label>
+
+        {{ form.name }}
+
+        {% for error in form.name.errors %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="{{ form.capacity.id_for_label }}">
+            Capacity
+        </label>
+
+        {{ form.capacity }}
+
+        {% for error in form.capacity.errors %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="{{ form.price_per_night.id_for_label }}">
+            Price per Night
+        </label>
+
+        {{ form.price_per_night }}
+
+        {% for error in form.price_per_night.errors %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="form-actions">
+
+        <button type="submit" class="btn-save">
+
+            {% if form.instance.pk %}
+                Save Changes
+            {% else %}
+                Add Room Type
+            {% endif %}
+
+        </button>
+
+        <a href="{% url 'inventory:room_type_list' %}"
+           class="btn-cancel">
+            Cancel
+        </a>
+
+    </div>
+
+</form>
+
+{% endblock %}

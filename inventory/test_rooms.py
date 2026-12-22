@@ -26,6 +26,18 @@ class RoomTests(TestCase):
         for value in ("Double", "101", "Available", self.edit, self.delete):
             self.assertContains(page, value)
 
+    def test_number_guidance(self):
+        for number in ("1", "2", "4", "A1"):
+            Room.objects.create(room_number=number, room_type=self.kind)
+        page = self.client.get(self.add)
+        self.assertEqual(page.context["suggestion"], "3")
+        self.assertContains(page, "Use 3")
+        self.assertContains(page, "<span>A1</span>")
+        self.assertNotIn("101", self.client.get(self.edit).context["taken"])
+        duplicate = self.client.post(self.add, {**self.data, "room_number": "2"})
+        self.assertIn("room_number", duplicate.context["form"].errors)
+        self.assertContains(duplicate, "Use 3")
+
     def test_add(self):
         self.assertContains(self.client.get(self.add), "Double")
         self.assertRedirects(self.client.post(self.add, self.data), self.list_url)

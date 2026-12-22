@@ -7,6 +7,15 @@
   select {display:block;background:white;color:inherit;width:100%;font:inherit;padding:11px;border:1px solid #9bacbb;border-radius:7px;margin:5px 0 18px}
   .errorlist {color:#942f22;margin:0 0 16px}
   .errorlist li {padding:0;border:none}
+  #id_room_number {margin-bottom:4px}
+  #number-feedback {font-size:14px;color:#106459;margin:0}
+  #number-feedback.taken {color:#942f22;font-weight:600}
+  #id_room_number[aria-invalid=true] {border-color:#ae392a}
+  .numbers {margin:8px 0 20px;padding:12px 14px;background:#f0f5ef;border-radius:10px;font-size:14px}
+  .numbers summary {cursor:pointer;font-weight:600}
+  .numbers div {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:110px;overflow:auto}
+  .numbers span {background:white;border:1px solid #d5e2d9;padding:2px 9px;border-radius:6px}
+  #suggest {font-size:14px;padding:4px 10px;margin:0 0 6px 8px;width:auto}
 </style>
 <small>INVENTORY MANAGEMENT</small>
 <h1>{{ title }}</h1>
@@ -18,9 +27,49 @@
       {{ field.label_tag }}
       {{ field }}
       {{ field.errors }}
+      {% if field.name == "room_number" %}
+        <p id="number-feedback" role="status"></p>
+        <div class="numbers">
+          {% if not form.instance.pk %}
+          Suggested number <strong>{{ suggestion }}</strong>
+          <button id="suggest" type="button" hidden>Use {{ suggestion }}</button>
+          {% endif %}
+          {% if taken %}
+          <details {% if taken|length <= 20 %}open{% endif %}>
+            <summary>Numbers already in use ({{ taken|length }})</summary>
+            <div id="taken-numbers">{% for number in taken %}<span>{{ number }}</span>{% endfor %}</div>
+          </details>
+          {% else %}No other room numbers in use.{% endif %}
+        </div>
+      {% endif %}
     {% endfor %}
     <button type="submit">{% if form.instance.pk %}Save Changes{% else %}Add Room{% endif %}</button>
   </form>
+  <script>
+    const roomInput = document.getElementById("id_room_number");
+    const feedback = document.getElementById("number-feedback");
+    const used = new Set(Array.from(document.querySelectorAll("#taken-numbers span"), node => node.textContent));
+    function checkNumber() {
+      const value = roomInput.value.trim();
+      const duplicate = used.has(value);
+      const message = duplicate ? "Room " + value + " already exists. Choose another number." : "";
+      roomInput.setCustomValidity(message);
+      roomInput.setAttribute("aria-invalid", String(duplicate));
+      feedback.classList.toggle("taken", duplicate);
+      feedback.textContent = message || (value ? "This number is unused." : "");
+    }
+    roomInput.addEventListener("input", checkNumber);
+    const suggest = document.getElementById("suggest");
+    if (suggest) {
+      suggest.hidden = false;
+      suggest.addEventListener("click", () => {
+        roomInput.value = "{{ suggestion }}";
+        checkNumber();
+        roomInput.focus();
+      });
+    }
+    checkNumber();
+  </script>
 {% else %}
   <p>Create a room type first to set the capacity and nightly price.</p>
   <p><a href="{% url 'inventory:room_type_create' %}">+ Add Room Type</a></p>

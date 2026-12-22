@@ -111,7 +111,15 @@ def _room_form(request, instance=None):
         action = "updated" if instance else "created"
         messages.success(request, f"Room {action} successfully.")
         return redirect("inventory:room_list")
+    taken = set(Room.objects.exclude(pk=instance.pk if instance else None)
+                .values_list("room_number", flat=True))
+    suggestion = 1
+    while str(suggestion) in taken:
+        suggestion += 1
+    form.fields["room_number"].widget.attrs["aria-describedby"] = "number-feedback"
     return render(request, "inventory/room_form.html", {
+        "taken": sorted(taken, key=lambda n: (len(n), n)),
+        "suggestion": str(suggestion),
         "form": form, "title": "Edit Room" if instance else "Add Room",
         "has_types": RoomType.objects.exists(),
     })

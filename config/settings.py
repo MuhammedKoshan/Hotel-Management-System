@@ -121,3 +121,6 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+GUEST_ENCRYPTION_KEY = os.environ["GUEST_ENCRYPTION_KEY"]
+GUEST_INDEX_KEY = os.environ["GUEST_INDEX_KEY"]

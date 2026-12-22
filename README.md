@@ -48,3 +48,7 @@ Tests require permission to create and drop a separate test database. Use a dedi
 ## Next milestones
 
 Implement check-in and checkout, service orders and payments, housekeeping assignments and staff administration. Use individual Git identities and preserve team contributions when merging branches.
+
+## Security demonstration
+
+See [the Turkish presentation guide](SECURITY_DEMO.md) and [read-only queries](HMS-demo.sql). For a fresh installation run setup_local.py before migrating. Existing encrypted databases require the original GUEST_ENCRYPTION_KEY and GUEST_INDEX_KEY. Back up these keys separately. Never regenerate them for a restored database.

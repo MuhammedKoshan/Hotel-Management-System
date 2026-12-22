@@ -9,3 +9,5 @@ pycparser==3.12
 python-dotenv==1.2.4
 sqlparse==0.6.1
 typing_extensions==4.16.0
+
+cryptography==51.0.1

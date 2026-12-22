@@ -1,0 +1,19 @@
+<section aria-label="Current room status">
+  <strong>Room status now</strong>
+  <p id="room-summary" role="status">Loading room counts…</p>
+</section>
+<script>
+async function loadRoomSummary() {
+  const summary = document.getElementById("room-summary");
+  try {
+    const response = await fetch("{% url 'room_summary' %}", {credentials: "same-origin"});
+    if (!response.ok) throw new Error("Room summary unavailable");
+    const counts = await response.json();
+    summary.textContent = Object.entries(counts)
+      .map(([status, count]) => status + " " + count).join(" · ");
+  } catch {
+    summary.textContent = "Room status unavailable. Refresh or sign in again.";
+  }
+}
+loadRoomSummary();
+</script>

@@ -3,7 +3,7 @@
 <div class="panel">
 <strong>Guest #{{ guest.pk }} · {{ guest.nationality }}</strong>
 <p>{{ guest.phone }} · {{ guest.email|default:"No email" }}</p>
-Identity ending in {{ guest.identity_number|slice:"-4:" }}
+Identity {{ guest.identity_hint }}
 </div>
 {% if desk %}<div class="row">
 <a class="btn" href="{% url 'reservations:create' %}?guest={{ guest.pk }}">Book for this guest</a>

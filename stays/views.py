@@ -4,6 +4,7 @@ from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .models import Guest
@@ -11,6 +12,21 @@ from .reservation_views import access, page
 
 
 class GuestForm(forms.ModelForm):
+    identity_number = forms.CharField(max_length=30, widget=forms.PasswordInput(
+        attrs={"autocomplete": "off"}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            field = self.fields["identity_number"]
+            field.required = False
+            field.help_text = "Leave blank to keep the current identity number."
+
+    def save(self, commit=True):
+        if self.cleaned_data["identity_number"]:
+            self.instance.identity_number = self.cleaned_data["identity_number"]
+        return super().save(commit=commit)
+
     class Meta:
         model = Guest
         fields = ["first_name", "last_name", "identity_number", "nationality", "phone", "email"]
@@ -24,7 +40,10 @@ class GuestForm(forms.ModelForm):
         return phone
 
     def clean_identity_number(self):
-        return self.cleaned_data["identity_number"].upper()
+        value = self.cleaned_data["identity_number"].upper()
+        if len(value) > 30:
+            raise forms.ValidationError("Use at most 30 characters.")
+        return value
 
 
 @access()
@@ -51,6 +70,7 @@ def detail(request, pk):
 
 @access(True)
 @require_http_methods(["GET", "POST"])
+@sensitive_post_parameters("identity_number", "email", "phone")
 @transaction.atomic
 def edit(request, pk=None):
     guest = get_object_or_404(Guest.objects.select_for_update(), pk=pk) if pk else None
@@ -59,7 +79,9 @@ def edit(request, pk=None):
         try:
             with transaction.atomic():
                 guest = form.save()
-        except IntegrityError:
+        except IntegrityError as exc:
+            if getattr(exc.__cause__, "sqlstate", None) != "23505":
+                raise
             form.add_error("identity_number", "This identity number is already registered.")
         else:
             messages.success(request, "Guest saved.")

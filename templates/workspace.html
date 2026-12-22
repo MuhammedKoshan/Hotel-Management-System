@@ -1,22 +1,25 @@
-{% extends "base.html" %}
-{% block content %}
-<small>{{ user.role.name|upper }}</small><h1>{{ title }}</h1>
-<p>Signed in as <strong>{{ user.username }}</strong></p>
-{% if user.role.name != "Housekeeping" %}{% include "room_summary.html" %}{% endif %}
-<ul>
-{% if user.role.name == "Administrator" %}
-<li><a href="{% url 'inventory:room_type_list' %}">Room types and prices</a></li>
-<li><a href="{% url 'inventory:room_list' %}">Rooms</a></li>
-{% endif %}
-{% if user.role.name == "Housekeeping" %}
-<li>Cleaning assignments coming soon</li>
+{% extends "operations.html" %}
+{% block body %}
+{% if admin or desk %}
+{% include "room_summary.html" %}
+<div class="tiles">
+{% if desk %}<a href="{% url 'reservations:availability' %}">+ Find a room</a><a href="{% url 'guests:create' %}">+ Register guest</a>{% endif %}
+<a href="{% url 'guests:list' %}">Guest directory →</a>
+<a href="{% url 'reservations:list' %}">Reservations →</a>
+{% if admin %}
+<a href="{% url 'inventory:room_type_list' %}">Room types & prices →</a>
+<a href="{% url 'inventory:room_list' %}">Rooms →</a>
+<a href="{% url 'staff' %}">Staff accounts →</a>
+<a href="{% url 'catalog' %}">Service catalog →</a>
+<a href="{% url 'queue' %}">Cleaning queue · {{ pending }}</a>
+<a href="{% url 'reports' %}">Daily report →</a>
+{% endif %}</div>
+<h2>Expected arrivals · {{ arrivals|length }}</h2>
+{% include "shift.html" with rows=arrivals %}
+<h2>In house · {{ staying|length }}</h2>
+{% include "shift.html" with rows=staying %}
 {% else %}
-<li><a href="{% url 'guests:list' %}">Guest directory</a></li>
-<li><a href="{% url 'reservations:list' %}">Reservations</a></li>
-{% if user.role.name == "Receptionist" %}
-<li><a href="{% url 'reservations:availability' %}">Find a room and book</a></li>
+<div class="panel">You have {{ pending }} open task{{ pending|pluralize }}.</div>
+<a class="btn" href="{% url 'queue' %}">My tasks & history →</a>
 {% endif %}
-{% endif %}
-</ul>
-<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>
 {% endblock %}

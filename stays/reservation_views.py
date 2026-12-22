@@ -4,11 +4,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError
+from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 from accounts.models import Role
 from inventory.models import Room
+from billing.models import Service
 from .models import Reservation
 from .reservation_forms import Booking, Dates, Search
 from .reservation_service import available, cancel_booking, ledger, save_booking
@@ -59,7 +61,7 @@ def index(request):
                 rows = rows.filter(Q(guest__first_name__icontains=part) | Q(guest__last_name__icontains=part))
     else:
         rows = rows.none()
-    return page(request,'list','Reservations',form=form,rows=rows)
+    return page(request,'list','Reservations',form=form,rows=Paginator(rows, 25).get_page(request.GET.get("page")))
 
 
 @access(True)
@@ -114,7 +116,7 @@ def detail(request,pk):
     obj = get_object_or_404(records(),pk=pk)
     paid, extras = ledger(obj)
     due = (0 if obj.status == 'Cancelled' else obj.room_total) + (extras or 0) - (paid or 0)
-    return page(request,'detail',obj.reference,obj=obj,paid=paid,extras=extras,due=due)
+    return page(request,'detail',obj.reference,obj=obj,paid=paid,extras=extras,due=due, services=Service.objects.filter(active=True))
 
 
 @access(True)

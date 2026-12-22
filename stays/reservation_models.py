@@ -26,6 +26,7 @@ class Reservation(models.Model):
         db_table = 'reservations'
         indexes = [models.Index(fields=['room','arrival','departure'],name='stay_room_dates')]
         constraints = [
+            models.UniqueConstraint(fields=["room"], condition=Q(status="Checked-in"), name="one_occupant"),
             models.CheckConstraint(condition=Q(departure__gt=F('arrival')),name='stay_dates_valid'),
             models.CheckConstraint(condition=Q(guest_count__gt=0, agreed_rate__gte=0),name='stay_values_valid'),
             models.CheckConstraint(condition=(

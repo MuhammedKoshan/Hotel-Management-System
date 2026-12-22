@@ -13,7 +13,7 @@ python manage.py runserver
 
 İlk komutlardan sonra tabloları, sütunları ve oda sayılarını göster. Son komut web sunucusunu açar. pgAdmin’de yerel sunucuyu açıp Databases → hotel → Schemas → public → Tables yolunu izle. Query Tool içinde HMS-demo.sql dosyasındaki sorguları tek tek çalıştır. Bağlantı parolasını, .env dosyasını, personel kayıtlarını veya gerçek misafir bilgilerini ekrana getirme.
 
-`accounts/management/commands/show_database.py` satır 12–33 canlı veritabanını okur. Satır 34–37’deki şifreleme ve sorgu örnekleri kurgusaldır. Kayıt sayısı sıfırsa önce bunu söyle. Örnek çıktı, kayıt varmış gibi yorumlanmamalı.
+`accounts/management/commands/show_database.py` satır 12–35 canlı veritabanını okur. Satır 36–39’deki şifreleme ve sorgu örnekleri kurgusaldır. Kayıt sayısı sıfırsa önce bunu söyle. Örnek çıktı, kayıt varmış gibi yorumlanmamalı.
 
 ## 2. Kimlik numarası veritabanında nasıl gizleniyor?
 
@@ -31,7 +31,7 @@ Resepsiyon hesabıyla kurgusal bir misafir oluştur. Örneğin kimlik DEMO-12345
 
 `stays/views.py` satır 75–88 içinde `try` kayıt işlemini dener. İçteki `transaction.atomic()` hata durumunda o işlemi geri alır. Python’daki `except IntegrityError` bölümü PostgreSQL’in 23505 benzersizlik hatasını forma yansıtır. Diğer hatalar yeniden yükseltilir. İlk kayıt korunur. Satır 97–103 rezervasyonu olan misafirin silinmesini engeller.
 
-`templates/room_summary.html` satır 8–16 gerçek JavaScript try/catch örneğidir. Sunucu başarısız bir HTTP yanıtı verirse kod hata üretir. catch kullanıcıya anlaşılır bir mesaj gösterir.
+`templates/room_summary.html` satır 8–22 gerçek JavaScript try/catch örneğidir. Sunucu başarısız bir HTTP yanıtı verirse kod hata üretir. catch kullanıcıya anlaşılır bir mesaj gösterir.
 
 ## 4. SQL injection için ne yapıldı?
 

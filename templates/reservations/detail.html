@@ -9,13 +9,22 @@
 </div>
 <p>Guests {{ obj.guest_count }} · {{ obj.nights }} night{{ obj.nights|pluralize }} × TRY {{ obj.agreed_rate|floatformat:2 }}</p>
 <p>Booked room total · TRY {{ obj.room_total|floatformat:2 }}</p>
-{% if extras != None %}<p>Services · TRY {{ extras|floatformat:2 }}</p>{% endif %}
-{% if paid != None %}<p>Paid · TRY {{ paid|floatformat:2 }}</p>{% endif %}
-<strong>{% if paid == None or extras == None %}Estimated balance{% else %}Balance{% endif %} · TRY {{ due|floatformat:2 }}</strong>
-{% if paid == None or extras == None %}<p class="hint">Only connected billing modules are included.
-{% if paid == None %}Payments are not connected.{% endif %} {% if extras == None %}Service orders are not connected.{% endif %}</p>{% endif %}
-{% if desk and obj.status == 'Confirmed' %}
-<p class="row"><a class="btn" href="{% url 'reservations:edit' obj.pk %}">Edit reservation</a>
-{% if not paid %}<a href="{% url 'reservations:cancel' obj.pk %}">Cancel booking</a>{% endif %}</p>
+{% if obj.status == 'Confirmed' and desk %}
+<p>Room status · {{ obj.room.status }}</p>
+<div class="row">{% if obj.room.status == "Available" %}<a class="btn" href="{% url 'check-in' obj.pk %}">Check in</a>{% endif %}
+<a href="{% url 'reservations:edit' obj.pk %}">Edit reservation</a>
+{% if not paid %}<a href="{% url 'reservations:cancel' obj.pk %}">Cancel booking</a>{% endif %}</div>
+{% elif obj.status == 'Checked-out' %}
+<a class="btn" href="{% url 'invoice' obj.invoice.pk %}">Open {{ obj.invoice.number }}</a>
 {% endif %}
+{% if obj.status != 'Cancelled' %}
+<h2>Guest bill</h2>
+{% for o in obj.serviceorder_set.all %}<p>{{ o.description }} · {{ o.quantity }} × {{ o.unit_price }} = TRY {{ o.total }}</p>{% endfor %}
+{% for p in obj.payment_set.all %}<p>Received {{ p.created_at }} · {{ p.method }} · TRY {{ p.amount }}</p>{% endfor %}
+<div class="panel grid"><div>Services<strong>TRY {{ extras }}</strong></div><div>Paid<strong>TRY {{ paid }}</strong></div><div>Balance<strong>TRY {{ due }}</strong></div></div>
+{% if desk and obj.status == 'Checked-in' %}
+<div class="row">{% if due %}<a class="btn" href="{% url 'payment' obj.pk %}">Record payment</a>
+{% else %}<a class="btn" href="{% url 'checkout' obj.pk %}">Check out</a>{% endif %}</div>
+<h2>Add a service</h2><div class="tiles">{% for item in services %}<a href="{% url 'order' obj.pk item.pk %}">{{ item }} +</a>{% empty %}No active services. Ask an administrator to add one.{% endfor %}</div>
+{% endif %}{% endif %}
 {% endblock %}

@@ -47,6 +47,13 @@ class RoomTypeForm(forms.ModelForm):
 
 
 class RoomForm(forms.ModelForm):
+    def clean_status(self):
+        status = self.cleaned_data["status"]
+        old = self.instance.status
+        if status != old and (old != "Available" or status != "Cleaning"):
+            raise forms.ValidationError("Use check-in, checkout or the cleaning checklist to change this status.")
+        return status
+
     def clean_room_type(self):
         kind = self.cleaned_data["room_type"]
         if self.instance.pk:
@@ -84,6 +91,11 @@ class RoomForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        current = self.instance.status
+        self.fields["status"].choices = [(current, current)]
+        if current == "Available":
+            self.fields["status"].choices.append(("Cleaning", "Request cleaning"))
 
         self.fields['room_type'].queryset = (
             RoomType.objects.all().order_by('name')

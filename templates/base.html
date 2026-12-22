@@ -1,14 +1,36 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ title|default:"Staff sign-in" }} | Hotel Management System</title>
+<title>{{ title|default:"Staff sign-in" }} | Hotel desk</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef4f6;color:#163248;font:16px/1.5 system-ui}
-header{background:#162e42;color:white;padding:18px 6%;font-weight:600}
-main{margin:9vh auto;width:min(92%,460px);background:white;padding:36px;border-radius:15px;box-shadow:0 12px 40px #19324812}
-h1{margin:6px 0 20px;line-height:1.2}small{color:#006b68;letter-spacing:2px;font-weight:700}
-input,button{width:100%;font:inherit;padding:11px;border:1px solid #9bacbb;border-radius:7px;margin:5px 0 18px}
-button{cursor:pointer;background:#006b68;color:white;border:none;font-weight:600}li{padding:10px 0;border-bottom:1px solid #dde6ea}ul{list-style:none;padding:0}
-[role=alert]{color:#942f22}
-</style></head><body><header>HMS &nbsp; / &nbsp; Hotel Management System</header>
-<main>{% block content %}{% endblock %}</main></body></html>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#193d3b;font:16px/1.5 system-ui}
+header,.row,.top{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+header{background:#113e3a;color:#e6f3ed;padding:16px 5%;font-size:14px}
+header a{color:#fff;text-decoration:none}header a:first-child{color:#ffe5af;font:25px Georgia;margin-right:auto}
+header button{border:1px solid #7da89d;margin:0;padding:6px 12px;background:transparent;font-size:14px}
+main{margin:5vh auto;width:min(94%,1080px);background:white;padding:clamp(18px,4vw,42px);border-radius:16px;box-shadow:0 14px 42px #1638370c}
+main.login{max-width:440px;margin:10vh auto}h1,h2{font-family:Georgia;font-weight:400;line-height:1.12}h1{font-size:clamp(32px,4vw,46px);margin:8px 0 22px;letter-spacing:-1px}
+h2{margin:28px 0 12px;font-size:26px}small{color:#476b61;letter-spacing:1.5px;font-weight:650;font-size:12px;text-transform:uppercase}
+a{color:#08665e;font-weight:600;text-underline-offset:4px}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #da9635}
+input,select,button,.btn{width:100%;font:inherit;padding:11px;border:1px solid #9bacbb;border-radius:8px;margin:5px 0 14px;color:inherit;background:white}
+input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin:6px;accent-color:#106459}
+button,.btn{cursor:pointer;background:#106459;color:white;border:none;font-weight:600}
+.btn{display:inline-block;width:auto;margin:0;text-decoration:none;padding:10px 17px}
+.grid,.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px}
+.tiles a,.metric{display:block;border:1px solid #dce4df;border-radius:13px;padding:18px;text-decoration:none;background:#f7faf7}
+.tiles a:hover{background:#dcece2}.metric strong{display:block;font:32px Georgia;margin:8px 0}
+.panel,.notice{background:#e7f2eb;padding:18px;border-radius:12px;margin:18px 0}
+.errorlist,[role=alert],.error{background:#fff1ea;color:#902e20;padding:12px;border-radius:8px;list-style:none}
+.scroll{overflow:auto;margin:14px 0 22px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}
+th,td{padding:13px 12px;border-bottom:1px solid #dce5de}th{background:#eef2ed}
+.hint,.helptext{color:#48645e;font-size:14px}.row{margin:16px 0}.narrow{max-width:580px}
+.summary{margin:24px 0}.summary .grid{margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.summary .metric:first-child{background:#dcece2}.summary .metric:last-child{background:#fff1d6}
+@media(max-width:550px){.summary .metric{font-size:12px;padding:10px 5px;text-align:center}.summary .grid{gap:5px}header{gap:10px}header a:first-child{width:100%}}
+@media print{header,.no-print,.notice{display:none}main{box-shadow:none;width:100%;margin:0;padding:0}.scroll{overflow:visible}}
+</style></head><body>
+<header><a href="{% url 'home' %}">H &nbsp; Hotel desk</a>
+{% if user.is_authenticated %}<a href="{% url 'home' %}">Dashboard</a>
+{% if user.role.name != 'Housekeeping' %}<a href="{% url 'reservations:list' %}">Reservations</a><a href="{% url 'invoices' %}">Invoices</a>{% endif %}
+<span>{{ user.username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>{% endif %}
+</header><main {% if not user.is_authenticated %}class="login"{% endif %}>{% block content %}{% endblock %}</main></body></html>

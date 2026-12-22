@@ -1,5 +1,4 @@
 from decimal import Decimal
-from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum, F
@@ -23,17 +22,9 @@ def available(arrival, departure, guest_count):
 
 
 def ledger(stay):
-    # Billing's planned models may not yet be on this branch.
-    amounts = {}
-    for key, expr in [('Payment', F('amount')), ('ServiceOrder', F('quantity') * F('unit_price'))]:
-        candidates = [m for m in apps.get_models() if m.__name__ == key and
-                      any(f.name == 'reservation' and f.related_model is Reservation
-                          for f in m._meta.fields)]
-        if len(candidates) > 1:
-            raise ValidationError('Multiple billing sources found. Ask an administrator to check billing.')
-        amounts[key] = (candidates[0].objects.filter(reservation=stay).aggregate(
-            total=Sum(expr))['total'] or Decimal('0')) if candidates else None
-    return amounts['Payment'], amounts['ServiceOrder']
+    paid = stay.payment_set.aggregate(total=Sum("amount"))["total"]
+    extras = stay.serviceorder_set.aggregate(total=Sum(F("quantity") * F("unit_price")))["total"]
+    return paid or Decimal("0.00"), extras or Decimal("0.00")
 
 
 @transaction.atomic

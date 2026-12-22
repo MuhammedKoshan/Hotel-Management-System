@@ -11,4 +11,5 @@
 <td>{{ b.guest.first_name }} {{ b.guest.last_name }}</td><td>{{ b.room.room_number }}</td>
 <td>{{ b.arrival|date:"d M Y" }}</td><td>{{ b.departure|date:"d M Y" }}</td><td>{{ b.status }}</td></tr>
 {% empty %}<tr><td colspan="6">No matching reservations.</td></tr>{% endfor %}</tbody></table></div>
+{% include "pager.html" %}
 {% endblock %}

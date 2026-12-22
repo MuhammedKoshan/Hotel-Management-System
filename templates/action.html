@@ -1,0 +1,8 @@
+{% extends "operations.html" %}{% block body %}
+<div class="panel">{{ stay.reference }} · {{ stay.guest }} · Room {{ stay.room }} ({{ stay.room.status }})<br>
+{{ stay.arrival }} – {{ stay.departure }} · {{ stay.guest_count }} guest{{ stay.guest_count|pluralize }}<br>
+{% if operation == 'check-in' %}Identity {{ stay.guest.identity_hint }}{% else %}Outstanding balance · TRY {{ due }}{% endif %}</div>
+{% if item %}<h2>{{ item }} per unit</h2>{% endif %}
+<form method="post" class="narrow">{% csrf_token %}{{ form.as_p }}<button>{{ title }}</button></form>
+<a href="{% url 'reservations:detail' stay.pk %}">Back to stay</a>
+{% endblock %}

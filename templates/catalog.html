@@ -1,0 +1,8 @@
+{% extends "operations.html" %}{% block body %}
+<div class="scroll"><table><tr><th>Service</th><th>Unit price</th><th>Status</th></tr>
+{% for s in items %}<tr><td><a href="{% url 'service_edit' s.pk %}">{{ s.name }}</a></td><td>TRY {{ s.unit_price }}</td><td>{{ s.active|yesno:"Active,Retired" }}</td></tr>
+{% empty %}<tr><td colspan="3">Create the first service below.</td></tr>{% endfor %}</table></div>
+<h2>{% if form.instance.pk %}Edit service{% else %}New service{% endif %}</h2>
+<p>Clear Active to retire a service. Existing charges keep their original price.</p>
+<form method="post" class="narrow">{% csrf_token %}{{ form.as_p }}<button>Save service</button></form><a href="{% url 'catalog' %}">Reset</a>
+{% endblock %}

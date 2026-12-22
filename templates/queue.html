@@ -1,0 +1,19 @@
+{% extends "operations.html" %}{% block body %}
+<div class="tiles">{% for task in tasks %}<article class="metric"><small>{{ task.status }}</small>
+<h2>Room {{ task.room }}</h2>{{ task.room.room_type }} · {{ task.created_at }}
+{% if admin %}<p>{{ task.assignee|default:"Unassigned" }}</p>
+{% if not task.started_at %}<form method="post" action="{% url 'assign' task.pk %}">{% csrf_token %}
+<label>Cleaner<select name="worker" required><option value="">Select cleaner</option>{% for c in cleaners %}<option value="{{ c.pk }}">{{ c }}</option>{% endfor %}</select></label><button>Assign room</button></form>{% endif %}
+{% elif not task.started_at %}
+<form method="post" action="{% url 'start' task.pk %}">{% csrf_token %}<button>Start cleaning</button></form>
+{% else %}
+<form method="post" action="{% url 'complete' task.pk %}">{% csrf_token %}
+<p><label><input type="checkbox" required name="linen">Replace linen and towels</label></p>
+<p><label><input type="checkbox" required name="bathroom">Clean bathroom and surfaces</label></p>
+<p><label><input type="checkbox" required name="inspection">Inspect room and restock</label></p>
+<button>Finish and release room</button></form>{% endif %}</article>
+{% empty %}<p>No open tasks.</p>{% endfor %}</div>
+<h2>Recent completions</h2><div class="scroll"><table><tr><th>Room</th><th>Completed</th><th>Cleaner</th></tr>
+{% for task in history %}<tr><td>{{ task.room }}</td><td>{{ task.completed_at }}</td><td>{{ task.assignee }}</td></tr>
+{% empty %}<tr><td colspan="3">No completed tasks.</td></tr>{% endfor %}</table></div>
+{% endblock %}

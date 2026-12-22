@@ -99,11 +99,15 @@ def room_update(request, pk):
     return _room_form(request, get_object_or_404(Room.objects.select_for_update(), pk=pk))
 
 
+@transaction.atomic
 def _room_form(request, instance=None):
+    from housekeeping.models import CleaningTask
     data = request.POST if request.method == "POST" else None
     form = RoomForm(data, instance=instance)
     if form.is_valid():
-        form.save()
+        room = form.save()
+        if room.status == "Cleaning":
+            CleaningTask.objects.get_or_create(room=room, completed_at=None)
         action = "updated" if instance else "created"
         messages.success(request, f"Room {action} successfully.")
         return redirect("inventory:room_list")

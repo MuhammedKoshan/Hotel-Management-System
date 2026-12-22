@@ -49,7 +49,7 @@ Resepsiyon hesabıyla kurgusal bir misafir oluştur. Örneğin kimlik DEMO-12345
 
 1. Tarayıcıda geliştirici araçlarından Network sekmesini aç. Resepsiyon panelini yenile ve summary isteğine tıkla.
 2. `templates/room_summary.html` satır 9 fetch ile GET isteği gönderir.
-3. `config/urls.py` satır 8 isteği `inventory/api.py` satır 10–19 içindeki room_summary fonksiyonuna yönlendirir.
+3. `config/urls.py` satır 11 isteği `inventory/api.py` satır 10–19 içindeki room_summary fonksiyonuna yönlendirir.
 4. Fonksiyon oturumu ve rolü kontrol eder. PostgreSQL’de odaları duruma göre sayar. JSON yanıtında sadece Available, Occupied ve Cleaning sayılarını döndürür. Bu sayılar şu anki durumu gösterir. İleri tarihli rezervasyon uygunluğu ayrı hesaplanır.
 5. Giriş yoksa 401, temizlik hesabında 403, POST isteğinde 405 döner. Dış servise bağlanılmaz.
 

@@ -1,0 +1,21 @@
+{% extends 'reservations/base.html' %}
+{% block body %}
+<p>{{ obj.status }} · Created by {{ obj.created_by.username }}</p>
+<div class="panel grid">
+<div>Guest<strong><a href="{% url 'guests:detail' obj.guest_id %}">{{ obj.guest }}</a></strong></div>
+<div>Room<strong>{{ obj.room.room_number }} · {{ obj.room.room_type.name }}</strong></div>
+<div>Arrival<strong>{{ obj.arrival|date:"d M Y" }}</strong></div>
+<div>Departure<strong>{{ obj.departure|date:"d M Y" }}</strong></div>
+</div>
+<p>Guests {{ obj.guest_count }} · {{ obj.nights }} night{{ obj.nights|pluralize }} × TRY {{ obj.agreed_rate|floatformat:2 }}</p>
+<p>Booked room total · TRY {{ obj.room_total|floatformat:2 }}</p>
+{% if extras != None %}<p>Services · TRY {{ extras|floatformat:2 }}</p>{% endif %}
+{% if paid != None %}<p>Paid · TRY {{ paid|floatformat:2 }}</p>{% endif %}
+<strong>{% if paid == None or extras == None %}Estimated balance{% else %}Balance{% endif %} · TRY {{ due|floatformat:2 }}</strong>
+{% if paid == None or extras == None %}<p class="hint">Only connected billing modules are included.
+{% if paid == None %}Payments are not connected.{% endif %} {% if extras == None %}Service orders are not connected.{% endif %}</p>{% endif %}
+{% if desk and obj.status == 'Confirmed' %}
+<p class="row"><a class="btn" href="{% url 'reservations:edit' obj.pk %}">Edit reservation</a>
+{% if not paid %}<a href="{% url 'reservations:cancel' obj.pk %}">Cancel booking</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "reservations/base.html" %}
+{% block body %}
+<form method="post">{% csrf_token %}
+{% if form %}
+{% include "reservations/fields.html" %}
+<p><button class="btn">Save guest</button></p>
+{% else %}
+<p>Permanently remove {{ guest }} (#{{ guest.pk }}) from the directory?</p>
+<button class="btn danger">Delete guest</button>
+{% endif %}
+<a href="{% url 'guests:list' %}">Cancel</a>
+</form>
+{% endblock %}

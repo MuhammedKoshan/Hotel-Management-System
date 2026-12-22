@@ -3,6 +3,7 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
@@ -40,8 +41,9 @@ def room_type_create(request):
 
 @admin_required
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def room_type_update(request, pk):
-    return _room_type_form(request, get_object_or_404(RoomType, pk=pk))
+    return _room_type_form(request, get_object_or_404(RoomType.objects.select_for_update(), pk=pk))
 
 
 def _room_type_form(request, instance=None):
@@ -92,8 +94,9 @@ def room_create(request):
 
 @admin_required
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def room_update(request, pk):
-    return _room_form(request, get_object_or_404(Room, pk=pk))
+    return _room_form(request, get_object_or_404(Room.objects.select_for_update(), pk=pk))
 
 
 def _room_form(request, instance=None):

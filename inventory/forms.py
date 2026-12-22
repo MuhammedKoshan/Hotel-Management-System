@@ -36,7 +36,27 @@ class RoomTypeForm(forms.ModelForm):
         }
 
 
+    def clean_capacity(self):
+        capacity = self.cleaned_data["capacity"]
+        if self.instance.pk and self.instance.rooms.filter(
+            reservations__status__in=["Confirmed", "Checked-in"],
+            reservations__guest_count__gt=capacity,
+        ).exists():
+            raise forms.ValidationError("An active reservation requires more capacity.")
+        return capacity
+
+
 class RoomForm(forms.ModelForm):
+    def clean_room_type(self):
+        kind = self.cleaned_data["room_type"]
+        if self.instance.pk:
+            kind = RoomType.objects.select_for_update().get(pk=kind.pk)
+            if self.instance.reservations.filter(
+                status__in=["Confirmed", "Checked-in"], guest_count__gt=kind.capacity
+            ).exists():
+                raise forms.ValidationError("An active reservation requires more capacity.")
+        return kind
+
 
     class Meta:
         model = Room

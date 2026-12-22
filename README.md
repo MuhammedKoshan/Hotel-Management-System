@@ -1,8 +1,10 @@
-# Hotel Management System — first implementation milestone
+# Hotel Management System — front desk milestone
 
 SBTÜ Software Engineering · Django 5.2 · PostgreSQL
 
-This starter implements login, logout, three roles, an interactive account creation command and role-protected workspace previews. Inventory, stays, billing and housekeeping are app skeletons. Operational CRUD and UI account administration are pending. Django's built-in authentication adds framework fields and tables to the logical design. Hotel permissions use Staff.role only.
+Receptionists can register and search guests, view stay history, check availability, review a quote, confirm or edit a reservation, and cancel an unpaid booking. Start from the Guest directory and select Book for this guest. Administrators maintain room types, prices and rooms and have read-only access to guests and bookings. Housekeeping has a separate workspace.
+
+Bookings reserve one room from arrival through the night before departure. PostgreSQL prevents overlapping active stays. Editing a reservation retains its agreed nightly price. A guest with reservation history cannot be deleted. Billing is pending, so balances are estimates.
 
 ## Local setup
 
@@ -43,26 +45,6 @@ Choose your own passwords at the prompts. Visit http://127.0.0.1:8000/ and try o
 
 Tests require permission to create and drop a separate test database. Use a dedicated local test role. The test credentials inside accounts/tests.py exist only in the temporary test database.
 
-## Code walkthrough
+## Next milestones
 
-1. config/settings.py registers accounts.Staff before the first migration.
-2. accounts/models.py defines Role and Staff. The second migration seeds the three roles.
-3. config/urls.py connects login and logout to Django's built-in views.
-4. accounts/views.py enforces current permissions on every workspace request.
-5. templates/ contains the shared page, sign-in form and workspace preview.
-
-## Git collaboration
-
-The ZIP is a source snapshot. To restore the initial Git commit instead, from the parent of this extracted folder run
-
-    git clone hotel-management-system/starter.bundle hms-work
-    cd hms-work
-
-Work inside hms-work and follow local setup there. The initial commit is attributed to the starter generator. Each student should use their own Git identity for their contributions. The clone initially points to the local bundle. After creating an empty team repository, replace YOUR_ACCOUNT with the actual owner.
-
-    git remote set-url origin https://github.com/YOUR_ACCOUNT/hotel-management-system.git
-    git push -u origin main
-
-## Next milestone
-
-Implement RoomType and Room in inventory, with unique room numbers, positive capacity and nonnegative rates. Enforce the administrator role for changes and test the restrictions before moving to bookings.
+Implement check-in and checkout, service orders and payments, housekeeping assignments and staff administration. Use individual Git identities and preserve team contributions when merging branches.

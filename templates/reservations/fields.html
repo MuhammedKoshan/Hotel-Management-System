@@ -1,0 +1,7 @@
+{{ form.non_field_errors }}
+<div class="grid">
+{% for field in form.visible_fields %}
+<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+{% endfor %}
+</div>
+{% for field in form.hidden_fields %}{{ field.errors }}{% endfor %}

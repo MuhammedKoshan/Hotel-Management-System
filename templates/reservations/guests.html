@@ -1,0 +1,20 @@
+{% extends "reservations/base.html" %}
+{% block body %}
+<form class="row">
+  <input style="flex:1;min-width:190px;margin:0" type="search" name="q" value="{{ query }}" maxlength="100" aria-label="Search guests" placeholder="Name, phone or email">
+  <button class="btn">Search</button>
+  {% if desk %}<a href="{% url 'guests:create' %}">+ Register guest</a>{% endif %}
+</form>
+<div class="scroll"><table>
+<thead><tr><th>Guest</th><th>Phone</th><th>Email</th><th>Nationality</th></tr></thead>
+<tbody>{% for guest in rows %}
+<tr><td><a href="{% url 'guests:detail' guest.pk %}">{{ guest }}</a> #{{ guest.pk }}</td>
+<td>{{ guest.phone }}</td><td>{{ guest.email|default:"—" }}</td><td>{{ guest.nationality }}</td></tr>
+{% empty %}<tr><td colspan="4">No guests found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if rows.has_other_pages %}<p class="row">
+{% if rows.has_previous %}<a href="{% querystring page=rows.previous_page_number %}">Previous</a>{% endif %}
+Page {{ rows.number }} of {{ rows.paginator.num_pages }}
+{% if rows.has_next %}<a href="{% querystring page=rows.next_page_number %}">Next</a>{% endif %}
+</p>{% endif %}
+{% endblock %}

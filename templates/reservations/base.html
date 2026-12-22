@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+main{width:min(94%,1060px);margin:5vh auto;padding:clamp(18px,4vw,40px)}
+main a{color:#006b68;font-weight:650;text-underline-offset:4px}
+nav,.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{justify-content:space-between;margin-bottom:22px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));align-items:end}
+.grid label{font-weight:600;display:block}
+.grid input,.grid select{height:46px;width:100%;max-width:100%;font:inherit;color:inherit;border:1px solid #9bacbb;border-radius:8px;background:white;padding:8px;margin:5px 0 0}
+main .btn{display:inline-block;background:#006b68;color:white;font:inherit;font-weight:650;text-decoration:none;border-radius:8px;padding:11px 17px;margin:0;width:auto}
+main .danger{background:#a62f28}
+main .panel,.notice{background:#eef6f6;padding:20px;border-radius:12px;margin:20px 0}
+main .errorlist,.error{color:#9a2923;background:#fff2ef;padding:10px;border-radius:8px}
+main li{padding:0;border:0}
+.scroll{overflow:auto;margin-top:24px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}
+th,td{padding:14px 12px;border-bottom:1px solid #dde6ea}
+th{background:#eef4f6}
+main strong{display:block;font-size:1.1rem}
+main .hint{color:#47637a;font-size:.93rem}
+</style>
+<nav><a href="{% url 'home' %}">← Dashboard</a><div class="row"><a href="{% url 'guests:list' %}">Guests</a>
+<a href="{% url 'reservations:list' %}">Reservations</a>
+{% if desk %}<a class="btn" href="{% url 'reservations:availability' %}">+ New booking</a>{% endif %}</div></nav>
+<small>{% if desk %}FRONT DESK{% else %}ADMINISTRATION · VIEW ONLY{% endif %}</small>
+<h1>{{ title }}</h1>
+{% for message in messages %}<p class="notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+{% block body %}{% endblock %}
+{% endblock %}

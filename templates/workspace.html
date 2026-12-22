@@ -2,6 +2,20 @@
 {% block content %}
 <small>{{ user.role.name|upper }}</small><h1>{{ title }}</h1>
 <p>Signed in as <strong>{{ user.username }}</strong></p>
-<p>Planned features</p><ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>
+<ul>
+{% if user.role.name == "Administrator" %}
+<li><a href="{% url 'inventory:room_type_list' %}">Room types and prices</a></li>
+<li><a href="{% url 'inventory:room_list' %}">Rooms</a></li>
+{% endif %}
+{% if user.role.name == "Housekeeping" %}
+<li>Cleaning assignments coming soon</li>
+{% else %}
+<li><a href="{% url 'guests:list' %}">Guest directory</a></li>
+<li><a href="{% url 'reservations:list' %}">Reservations</a></li>
+{% if user.role.name == "Receptionist" %}
+<li><a href="{% url 'reservations:availability' %}">Find a room and book</a></li>
+{% endif %}
+{% endif %}
+</ul>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>
 {% endblock %}

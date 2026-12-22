@@ -11,5 +11,7 @@ urlpatterns = [
 
     path("workspace/<slug:area>/", views.workspace, name="workspace"),
 
+    path("guests/", include("stays.guest_urls")),
+    path("reservations/", include("stays.reservation_urls")),
     path("inventory/", include("inventory.urls")),
 ]

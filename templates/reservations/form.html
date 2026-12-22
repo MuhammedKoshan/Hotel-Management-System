@@ -1,0 +1,23 @@
+{% extends 'reservations/base.html' %}
+{% block body %}
+{% if quote %}
+<div class="panel">
+<h2>{{ quote.guest.first_name }} {{ quote.guest.last_name }} · Room {{ quote.room.room_number }}</h2>
+<p>{{ quote.arrival|date:"d M Y" }} → {{ quote.departure|date:"d M Y" }} · Guests {{ quote.guest_count }}</p>
+<p>{{ quote.nights }} night{{ quote.nights|pluralize }} × TRY {{ quote.rate|floatformat:2 }}</p>
+<strong>Room total · TRY {{ quote.total|floatformat:2 }}</strong>
+</div>
+<form method="post" class="row">{% csrf_token %}
+{% for field in form.visible_fields %}{{ field.as_hidden }}{% endfor %}
+<input type="hidden" name="quoted_rate" value="{{ quote.rate|stringformat:'.2f' }}">
+<button class="btn" name="confirm" value="yes">{% if obj %}Save changes{% else %}Confirm booking{% endif %}</button>
+<button class="btn" name="revise" value="yes">Revise details</button></form>
+{% else %}
+<p class="hint">{% if obj %}The original guest and agreed nightly rate will be retained.{% else %}Select a registered guest. If the list is empty, <a href="{% url 'guests:create' %}">register the guest first</a>.{% endif %}</p>
+<form method="post">{% csrf_token %}
+{% include 'reservations/fields.html' %}
+<p class="row"><button class="btn">Review booking</button>
+{% if obj %}<a href="{% url 'reservations:detail' obj.pk %}">Discard changes</a>{% else %}<a href="{% url 'reservations:availability' %}">Back to search</a>{% endif %}</p>
+</form>
+{% endif %}
+{% endblock %}

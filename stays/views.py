@@ -1,8 +1,7 @@
 from django import forms
 from django.contrib import messages
-from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import ProtectedError, Q
+from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_safe
@@ -44,20 +43,6 @@ class GuestForm(forms.ModelForm):
         if len(value) > 30:
             raise forms.ValidationError("Use at most 30 characters.")
         return value
-
-
-@access()
-@require_safe
-def directory(request):
-    query = request.GET.get("q", "").strip()[:100]
-    guests = Guest.objects.order_by("last_name", "first_name", "pk")
-    for term in query.split():
-        guests = guests.filter(
-            Q(first_name__icontains=term) | Q(last_name__icontains=term)
-            | Q(phone__icontains=term) | Q(email__icontains=term)
-        )
-    rows = Paginator(guests, 20).get_page(request.GET.get("page"))
-    return page(request, "guests", "Guest directory", rows=rows, query=query)
 
 
 @access()

@@ -49,6 +49,15 @@ class SecurityTests(TestCase):
         self.assertIn("%O'Neil%", params)
         self.assertEqual(response.context["rows"].paginator.count, 1)
 
+    def test_directory_binds_each_word_across_all_four_fields(self):
+        response = self.client.get("/guests/", {"q": "Test O'Neil"})
+        rows = response.context["rows"]
+        sql, params = rows.paginator.object_list.query.sql_with_params()
+        for term in ("Test", "O'Neil"):
+            self.assertNotIn(term, sql)
+            self.assertEqual(params.count(f"%{term}%"), 4)
+        self.assertEqual(list(rows), [self.guest])
+
     def test_room_summary(self):
         kind = RoomType.objects.create(name="Twin", capacity=2, price_per_night=100)
         Room.objects.create(room_number="204", room_type=kind)

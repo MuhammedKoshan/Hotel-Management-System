@@ -1,0 +1,7 @@
+{% extends "operations.html" %}{% block body %}
+<form><label>Invoice number or guest name<input name="q" value="{{ query }}"></label><button class="btn">Search</button></form>
+<div class="scroll"><table><tr><th>Invoice</th><th>Issued</th><th>Room</th><th>Guest</th><th>Paid</th></tr>
+{% for b in rows %}<tr><td><a href="{% url 'invoice' b.pk %}">{{ b.number }}</a></td><td>{{ b.issued_at }}</td><td>{{ b.room_number }}</td><td>{{ b.guest_name }}</td><td>TRY {{ b.paid }}</td></tr>
+{% empty %}<tr><td colspan="5">No matching invoices.</td></tr>{% endfor %}</table></div>
+{% include "pager.html" %}
+{% endblock %}

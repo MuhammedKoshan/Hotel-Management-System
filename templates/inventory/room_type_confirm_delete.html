@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    main {
+        width: min(92%, 550px);
+        margin: 8vh auto;
+    }
+
+    .warning {
+        background: #fff1f0;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 25px;
+    }
+
+    .details {
+        background: #eef4f6;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+    }
+
+    .details p {
+        margin: 10px 0;
+    }
+
+    .actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-delete {
+        flex: 1;
+        background: #b42318;
+        color: white;
+        padding: 13px;
+        margin: 0;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+    }
+
+    .btn-delete:hover {
+        background: #8f1c13;
+    }
+
+    .btn-cancel {
+        flex: 1;
+        background: #eef4f6;
+        color: #163248;
+        text-align: center;
+        text-decoration: none;
+        padding: 13px;
+        border-radius: 7px;
+        font-weight: 600;
+    }
+
+    .btn-cancel:hover {
+        background: #dde6ea;
+    }
+</style>
+
+<small>INVENTORY MANAGEMENT</small>
+
+<h1>Delete Room Type</h1>
+
+<div class="warning">
+    Are you sure you want to delete this room type?
+    This action cannot be undone.
+</div>
+
+<div class="details">
+
+    <p>
+        <strong>ID:</strong>
+        {{ room_type.pk }}
+    </p>
+
+    <p>
+        <strong>Room Type:</strong>
+        {{ room_type.name }}
+    </p>
+
+    <p>
+        <strong>Capacity:</strong>
+        {{ room_type.capacity }}
+    </p>
+
+    <p>
+        <strong>Price per Night:</strong>
+        {{ room_type.price_per_night|floatformat:2 }}
+    </p>
+
+</div>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <div class="actions">
+
+        <button type="submit" class="btn-delete">
+            Confirm Delete
+        </button>
+
+        <a href="{% url 'inventory:room_type_list' %}"
+           class="btn-cancel">
+            Cancel
+        </a>
+
+    </div>
+
+</form>
+
+{% endblock %}

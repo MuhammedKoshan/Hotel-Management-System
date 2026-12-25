@@ -1,12 +1,21 @@
-# Hotel Management System — first implementation milestone
+# Hotel Management System
 
-SBTÜ Software Engineering · Django 5.2 · PostgreSQL
+Django 5.2 and PostgreSQL. This is a local single-property application. All money is recorded in TRY and business dates use Europe/Istanbul.
 
-This starter implements login, logout, three roles, an interactive account creation command and role-protected workspace previews. Inventory, stays, billing and housekeeping are app skeletons. Operational CRUD and UI account administration are pending. Django's built-in authentication adds framework fields and tables to the logical design. Hotel permissions use Staff.role only.
+## Using the hotel
+
+1. Sign in as an administrator. Create room types and rooms, set service prices and manage staff accounts. On a fresh demonstration database you can optionally run `python manage.py demo_inventory` once to add six rooms and three services. It refuses to overwrite an existing catalog.
+2. Sign in as a receptionist. Register a guest, search availability and confirm a booking. For a same-day demonstration use today as arrival and two days later as departure. A booking reserves nights up to the exclusive departure date. The agreed nightly rate survives price changes.
+3. Open the booking, verify identity and check in. Add services, then record one or more payments actually received. The application records cash and externally approved cards. No card details are collected. The full booked duration is billed even for early departure.
+4. Check out with a zero balance. Print or re-open the saved internal receipt under Invoices. Checkout automatically requests cleaning.
+5. In the administrator cleaning queue assign the room. Sign in as the assigned housekeeper, start cleaning and confirm the checklist. Only completion makes the room available. An administrator can also request cleaning for a vacant room.
+6. Open Daily report as administrator. Receipts and payments are grouped separately by their event dates. Occupancy reflects the current state.
+
+The application does not process real card payments, calculate taxes, issue regulated fiscal documents, or handle refunds or deposits. Before external deployment use a restricted PostgreSQL runtime account, managed secrets, verified backups and HTTPS with appropriate cookie and transport settings. The original encryption and index keys are required when restoring existing data.
 
 ## Local setup
 
-Use Python 3.12 and PostgreSQL 16 (tested versions). Python 3.9 is too old for this project. Use a new database named hotel owned by your local development user. Create it in pgAdmin or with createdb hotel. Keep unrelated project databases separate.
+Use Python 3.12 and PostgreSQL 19 (tested locally). Python 3.9 is too old for this project. Use a new database named hotel owned by your local development user. Create it in pgAdmin or with createdb hotel. Keep unrelated project databases separate.
 
 ### macOS / Linux
 From the folder containing manage.py run
@@ -43,26 +52,6 @@ Choose your own passwords at the prompts. Visit http://127.0.0.1:8000/ and try o
 
 Tests require permission to create and drop a separate test database. Use a dedicated local test role. The test credentials inside accounts/tests.py exist only in the temporary test database.
 
-## Code walkthrough
+## Security demonstration
 
-1. config/settings.py registers accounts.Staff before the first migration.
-2. accounts/models.py defines Role and Staff. The second migration seeds the three roles.
-3. config/urls.py connects login and logout to Django's built-in views.
-4. accounts/views.py enforces current permissions on every workspace request.
-5. templates/ contains the shared page, sign-in form and workspace preview.
-
-## Git collaboration
-
-The ZIP is a source snapshot. To restore the initial Git commit instead, from the parent of this extracted folder run
-
-    git clone hotel-management-system/starter.bundle hms-work
-    cd hms-work
-
-Work inside hms-work and follow local setup there. The initial commit is attributed to the starter generator. Each student should use their own Git identity for their contributions. The clone initially points to the local bundle. After creating an empty team repository, replace YOUR_ACCOUNT with the actual owner.
-
-    git remote set-url origin https://github.com/YOUR_ACCOUNT/hotel-management-system.git
-    git push -u origin main
-
-## Next milestone
-
-Implement RoomType and Room in inventory, with unique room numbers, positive capacity and nonnegative rates. Enforce the administrator role for changes and test the restrictions before moving to bookings.
+See [the Turkish presentation guide](SECURITY_DEMO.md) and [read-only queries](HMS-demo.sql). For a fresh installation run setup_local.py before migrating. Existing encrypted databases require the original GUEST_ENCRYPTION_KEY and GUEST_INDEX_KEY. Back up these keys separately. Never regenerate them for a restored database.

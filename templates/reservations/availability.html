@@ -1,0 +1,14 @@
+{% extends 'reservations/base.html' %}
+{% block body %}
+<form method="get">{% include 'reservations/fields.html' %}
+<p><button class="btn">Search rooms</button></p></form>
+<p class="hint">Search does not hold a room. Current room status affects check-in, not future availability.</p>
+{% if rooms != None %}
+<div class="scroll"><table><thead><tr><th>Room</th><th>Type</th><th>Capacity</th><th>TRY / night</th><th>Current status</th><th>Booking</th></tr></thead>
+<tbody>{% for r in rooms %}
+<tr><td>{{ r.room_number }}</td><td>{{ r.room_type.name }}</td><td>{{ r.room_type.capacity }}</td>
+<td>{{ r.room_type.price_per_night|floatformat:2 }}</td><td>{{ r.status }}</td>
+<td><a href="{% url 'reservations:create' %}?{{ params }}&amp;room={{ r.pk }}">Reserve</a></td></tr>
+{% empty %}<tr><td colspan="6">No rooms match these dates and party size.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

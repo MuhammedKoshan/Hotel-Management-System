@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<small>{{ user.role.name }} · {% now "j M Y" %}</small><h1>{{ title }}</h1>
+{% for message in messages %}<p class="notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+{% block body %}{% endblock %}
+{% endblock %}

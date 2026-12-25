@@ -1,0 +1,18 @@
+{% extends "reservations/base.html" %}
+{% block body %}
+<div class="panel">
+<strong>Guest #{{ guest.pk }} · {{ guest.nationality }}</strong>
+<p>{{ guest.phone }} · {{ guest.email|default:"No email" }}</p>
+Identity {{ guest.identity_hint }}
+</div>
+{% if desk %}<div class="row">
+<a class="btn" href="{% url 'reservations:create' %}?guest={{ guest.pk }}">Book for this guest</a>
+<a href="{% url 'guests:edit' guest.pk %}">Edit guest</a>
+{% if not history %}<a href="{% url 'guests:delete' guest.pk %}">Delete guest</a>{% endif %}
+</div>{% endif %}
+<h2>Reservation history</h2>
+{% for stay in history %}
+<p class="row"><a href="{% url 'reservations:detail' stay.pk %}">{{ stay.reference }}</a>
+Room {{ stay.room }} · {{ stay.arrival }} – {{ stay.departure }} · {{ stay.status }}</p>
+{% empty %}No reservations yet.{% endfor %}
+{% endblock %}

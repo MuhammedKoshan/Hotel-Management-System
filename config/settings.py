@@ -24,6 +24,15 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.getenv("DJANGO_DEBUG") == "1"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 AUTH_USER_MODEL = "accounts.Staff"
+ON_RENDER = bool(os.getenv("RENDER_EXTERNAL_HOSTNAME"))
+if ON_RENDER:
+    DEBUG = False
+    ALLOWED_HOSTS = [os.environ["RENDER_EXTERNAL_HOSTNAME"]]
+    if os.getenv("CUSTOM_DOMAIN"):
+        ALLOWED_HOSTS.append(os.environ["CUSTOM_DOMAIN"].strip())
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"
@@ -52,6 +61,8 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'config.urls'
+if ON_RENDER:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 TEMPLATES = [
     {
@@ -74,12 +85,15 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
+if ON_RENDER or os.getenv("NEON_DATABASE_URL"):
+    import dj_database_url
+
+    DATABASES = {"default": dj_database_url.parse(os.environ["NEON_DATABASE_URL"], ssl_require=True)}
+else:
+    DATABASES = {"default": {
         "ENGINE": "django.db.backends.postgresql",
         **{key: os.environ["DB_" + key] for key in ("NAME", "USER", "PASSWORD", "HOST", "PORT")},
-    }
-}
+    }}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -116,8 +130,12 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+GUEST_ENCRYPTION_KEY = os.environ["GUEST_ENCRYPTION_KEY"]
+GUEST_INDEX_KEY = os.environ["GUEST_INDEX_KEY"]

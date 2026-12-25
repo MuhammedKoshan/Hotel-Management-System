@@ -1,0 +1,12 @@
+{% extends "operations.html" %}{% block body %}
+<form class="narrow">{{ form.as_p }}<button class="btn">View report</button></form>
+{% if day %}<h2>{{ day }} · Istanbul time</h2>
+<div class="grid"><div class="metric">Collected<strong>₺{{ collected|floatformat:2 }}</strong></div>
+<div class="metric">Invoices issued<strong>₺{{ invoiced|floatformat:2 }}</strong></div>
+<div class="metric">Arrivals / departures<strong>{{ arrivals }} / {{ departures }}</strong></div></div>
+<h2>Payments by method</h2><div class="scroll"><table><tr><th>Method</th><th>Transactions</th><th>Total</th></tr>
+{% for m in methods %}<tr><td>{{ m.method }}</td><td>{{ m.count }}</td><td>TRY {{ m.amount }}</td></tr>
+{% empty %}<tr><td colspan="3">No payments received.</td></tr>{% endfor %}</table></div>
+<p class="hint">Payments count on the day collected. Invoices count on the day of departure.</p>
+<div class="panel">Live occupancy · {{ occupied }} of {{ total }} rooms · {{ occupancy }}%</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'reservations/base.html' %}
+{% block body %}
+<div class="panel"><strong>{{ obj.reference }} · {{ obj.guest.first_name }} {{ obj.guest.last_name }}</strong>
+<p>Room {{ obj.room.room_number }} · {{ obj.arrival }} → {{ obj.departure }}</p>
+Cancelling releases the dates and keeps the booking in history.</div>
+<form method="post" class="row">{% csrf_token %}
+<button class="btn danger">Confirm cancellation</button>
+<a href="{% url 'reservations:detail' obj.pk %}">Keep booking</a></form>
+{% endblock %}

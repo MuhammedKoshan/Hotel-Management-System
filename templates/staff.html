@@ -1,0 +1,7 @@
+{% extends "operations.html" %}{% block body %}
+<div class="scroll"><table><tr><th>Username</th><th>Role</th><th>Access</th></tr>
+{% for m in members %}<tr><td><a href="{% url 'staff_edit' m.pk %}">{{ m.username }}</a></td><td>{{ m.role }}</td><td>{{ m.is_active|yesno:"Active,Disabled" }}</td></tr>{% endfor %}</table></div>
+<h2>{% if form.instance.pk %}Edit account{% else %}Create account{% endif %}</h2>
+<p>Leave both password fields empty to retain an existing password. Disable accounts to preserve their history.</p>
+<form method="post" class="narrow">{% csrf_token %}{{ form.as_p }}<button>Save account</button></form><a href="{% url 'staff' %}">Reset</a>
+{% endblock %}

@@ -1,0 +1,5 @@
+<div class="scroll"><table><tr><th>Guest</th><th>Room</th><th>Room status</th><th>Departure</th><th>Stay</th></tr>
+{% for r in rows %}<tr><td>{{ r.guest }}</td><td>{{ r.room }}</td><td>{{ r.room.status }}</td>
+<td>{{ r.departure }}{% if r.departure <= today %} · Due{% endif %}</td>
+<td><a href="{% url 'reservations:detail' r.pk %}">{{ r.reference }} →</a></td></tr>
+{% empty %}<tr><td colspan="5">No stays in this list.</td></tr>{% endfor %}</table></div>
